@@ -1,0 +1,86 @@
+@page "/"
+@inject GameProgressStore ProgressStore
+
+<PageTitle>Hello World — 작은 인사</PageTitle>
+
+<main class="game-shell">
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="작은 인사 홈">
+            <span class="brand-mark">H</span>
+            <span>작은 인사</span>
+        </a>
+        <span class="top-note"><span class="live-dot"></span> 짧은 한 판, 따뜻한 한마디</span>
+    </header>
+
+    <section class="game-card" aria-live="polite">
+        <div class="card-topline">
+            <span class="eyebrow">A TINY WEB GAME</span>
+            <span class="round-label">오늘의 한 판</span>
+        </div>
+
+        @if (!_state.Started)
+        {
+            <div class="game-content intro-content">
+                <div class="hero-icon" aria-hidden="true">✳</div>
+                <p class="kicker">준비되셨나요?</p>
+                <h1>세상에 첫 인사를<br /><span>건네보세요.</span></h1>
+                <p class="description">버튼을 누르면 작은 인사가 시작됩니다.<br />간단하지만, 오늘의 첫 클릭은 기억될 거예요.</p>
+                <button class="primary-button" @onclick="StartGame">
+                    <span>게임 시작</span><span aria-hidden="true">↗</span>
+                </button>
+            </div>
+        }
+        else if (!_state.Finished)
+        {
+            <div class="game-content play-content">
+                <p class="kicker">한 번의 용기</p>
+                <h1>준비됐어요.<br /><span>인사를 건네볼까요?</span></h1>
+                <div class="hello-preview" aria-hidden="true"><span>“</span><span class="preview-dots">···</span></div>
+                <button class="primary-button" @onclick="SayHello">
+                    <span>세상에 인사하기</span><span aria-hidden="true">✦</span>
+                </button>
+                <p class="hint">한 번의 클릭으로 오늘의 인사를 완성해요</p>
+            </div>
+        }
+        else
+        {
+            <div class="game-content result-content">
+                <div class="result-sparkle" aria-hidden="true">✦</div>
+                <p class="kicker">인사 완료!</p>
+                <h1 class="hello-message">Hello, World<span>!</span></h1>
+                <p class="description">작은 한마디가 세상에 도착했어요.<br />다음 인사도 기다리고 있을게요.</p>
+                <div class="score-row">
+                    <div class="score-item"><span class="score-label">이번 점수</span><strong>@_state.Score<span> 점</span></strong></div>
+                    <div class="score-divider"></div>
+                    <div class="score-item"><span class="score-label">최고 점수</span><strong>@_state.BestScore<span> 점</span></strong></div>
+                </div>
+                <button class="primary-button" @onclick="Restart">
+                    <span>다시 플레이</span><span aria-hidden="true">↻</span>
+                </button>
+            </div>
+        }
+
+        <footer class="card-footer"><span>MADE FOR A BRIGHTER DAY</span><span>01 / 01</span></footer>
+    </section>
+
+    <footer class="page-footer"><span>한 번의 클릭, 하나의 인사.</span><span>© 2026 · 작은 인사</span></footer>
+</main>
+
+@code {
+    private HelloWorldState _state = HelloWorldRules.CreateInitialState();
+    protected override async Task OnInitializedAsync()
+    {
+        var bestScore = await ProgressStore.GetBestScoreAsync();
+        _state = HelloWorldRules.SetBestScore(_state, bestScore);
+    }
+
+    private void StartGame() => _state = HelloWorldRules.Start(_state);
+
+    private async Task SayHello()
+    {
+        _state = HelloWorldRules.Complete(_state);
+        await ProgressStore.SaveBestScoreAsync(_state.BestScore);
+    }
+
+    private void Restart() => _state = HelloWorldRules.CreateInitialState(_state.BestScore);
+}

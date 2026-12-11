@@ -72,6 +72,7 @@ function renderGender(): string {
 function renderGame(state: LifeState): string {
   const progress = Math.round((state.turn / 12) * 100);
   const age = ageForTurn(state.turn);
+  const growthStage = growthStageForTurn(state.turn);
 
   return `
     <header class="brand-row"><span class="brand-mark" aria-hidden="true">✿</span><span>작은 하루, 긴 이야기</span><span class="prototype-pill">12개월의 성장</span></header>
@@ -82,16 +83,87 @@ function renderGame(state: LifeState): string {
       </div>
       <div class="progress-track" role="progressbar" aria-label="전체 진행도" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${state.turn}"><span style="width:${progress}%"></span></div>
       <div class="game-layout">
-        <aside class="stats-panel" aria-label="현재 능력치">
-          <div class="stats-heading"><h2>자라는 마음</h2><span>능력치</span></div>
-          <div class="stat-list">${STAT_KEYS.map((name) => renderStat(name, state.stats[name])).join('')}</div>
-        </aside>
+        <div class="growth-row">
+          <aside class="stats-panel stats-panel-left" aria-label="현재 능력치, 첫 네 가지">
+            <div class="stats-heading"><h2>자라는 마음</h2><span>능력치</span></div>
+            <div class="stat-list">${STAT_KEYS.slice(0, 4).map((name) => renderStat(name, state.stats[name])).join('')}</div>
+          </aside>
+          ${renderGrowingChild(growthStage)}
+          <aside class="stats-panel stats-panel-right" aria-label="현재 능력치, 나머지 네 가지">
+            <div class="stats-heading"><h2>마음의 빛깔</h2><span>능력치</span></div>
+            <div class="stat-list">${STAT_KEYS.slice(4).map((name) => renderStat(name, state.stats[name])).join('')}</div>
+          </aside>
+        </div>
         <section class="event-column" aria-live="polite">
           ${state.phase === 'event' ? renderEvent(state) : renderTurnResult(state)}
         </section>
       </div>
       <p class="game-caption"><span aria-hidden="true">✦</span> 선택은 바로 능력치에 반영돼요. 새 인생은 언제든 다시 시작할 수 있어요.</p>
     </section>
+  `;
+}
+
+function growthStageForTurn(turn: number): 0 | 1 | 2 {
+  if (turn <= 4) return 0;
+  if (turn <= 8) return 1;
+  return 2;
+}
+
+function renderGrowingChild(stage: 0 | 1 | 2): string {
+  const stages = [
+    { label: '포근한 시작', description: '누워서 세상을 바라보는 아기' },
+    { label: '호기심이 쑥쑥', description: '스스로 앉아 주변을 살피는 아기' },
+    { label: '첫걸음 연습', description: '두 팔을 벌리고 첫걸음을 내딛는 아이' },
+  ];
+  const current = stages[stage];
+
+  return `
+    <figure class="growth-illustration growth-stage-${stage}" role="img" aria-label="${current.description}">
+      <span class="growth-orbit orbit-one" aria-hidden="true"></span>
+      <span class="growth-orbit orbit-two" aria-hidden="true"></span>
+      <span class="growth-spark spark-one" aria-hidden="true">✦</span>
+      <span class="growth-spark spark-two" aria-hidden="true">✿</span>
+      <svg class="child-art" viewBox="0 0 280 220" aria-hidden="true" focusable="false">
+        <ellipse cx="140" cy="197" rx="93" ry="13" fill="#0b1220" opacity=".34" />
+        <path d="M52 183c19-23 42-35 88-35s69 12 88 35v14H52z" fill="#8ed8ef" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+        <path d="M70 182c22-10 42-14 70-14s48 4 70 14" fill="none" stroke="#bdeafa" stroke-width="4" stroke-linecap="round" />
+        <g class="child-pose pose-lying">
+          <path d="M112 143c-10-7-22-8-34-2-10 5-15 14-9 20 7 6 20 2 32-4l13-6z" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M163 142c12-7 23-8 34-2 9 5 14 14 8 20-7 6-20 2-31-4l-14-6z" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M113 119c-2-16 8-27 27-27s30 12 28 29l-4 29c-1 11-11 18-25 18s-24-7-25-18z" fill="#ffd06f" stroke="#0b1220" stroke-width="5" />
+          <path d="M133 158c-13 10-20 18-17 24 4 7 17 5 30-3l12-7" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M151 159c12 7 21 14 18 21-3 7-15 8-27 1l-12-7" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <circle cx="139" cy="93" r="34" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" />
+          <path d="M107 91c-4-22 7-40 27-43 17-3 33 6 38 22-11 2-19-2-24-10-7 11-20 17-41 17z" fill="#533c38" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+          <path d="M125 98v2m29-2v2" stroke="#182337" stroke-width="5" stroke-linecap="round" />
+          <path d="M133 110c4 4 9 4 13 0" fill="none" stroke="#9d5361" stroke-width="3" stroke-linecap="round" />
+          <circle cx="115" cy="108" r="5" fill="#f28e9b" opacity=".8" /><circle cx="162" cy="108" r="5" fill="#f28e9b" opacity=".8" />
+        </g>
+        <g class="child-pose pose-sitting">
+          <path d="M112 160c-16 9-29 17-27 25 2 8 18 8 32 0l25-13" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M166 160c15 8 26 16 24 24-2 8-18 8-31 0l-24-13" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M112 119c-2-16 8-27 27-27s30 12 28 29l-4 32c-1 12-11 19-25 19s-24-7-25-19z" fill="#ffd06f" stroke="#0b1220" stroke-width="5" />
+          <path d="M115 155c-12 13-23 21-20 27 4 7 17 5 29-3l16-11m23-13c12 13 23 21 20 27-4 7-17 5-29-3l-16-11" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <circle cx="139" cy="91" r="34" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" />
+          <path d="M107 89c-4-22 7-40 27-43 17-3 33 6 38 22-11 2-19-2-24-10-7 11-20 17-41 17z" fill="#533c38" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+          <path d="M125 96v2m29-2v2" stroke="#182337" stroke-width="5" stroke-linecap="round" />
+          <path d="M132 108c5 6 11 6 16 0" fill="none" stroke="#9d5361" stroke-width="3" stroke-linecap="round" />
+          <circle cx="115" cy="106" r="5" fill="#f28e9b" opacity=".8" /><circle cx="162" cy="106" r="5" fill="#f28e9b" opacity=".8" />
+        </g>
+        <g class="child-pose pose-walking">
+          <path d="M124 151c-9 10-19 21-17 28 2 6 13 7 22 1l14-17m15-13c6 12 13 24 20 25 7 1 11-8 6-17l-11-21" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M119 112c-2-16 8-25 22-25s25 10 23 27l-4 30c-1 10-9 16-20 16s-19-6-20-16z" fill="#ffd06f" stroke="#0b1220" stroke-width="5" />
+          <path d="M122 119c-13-9-27-14-31-8-5 7 7 19 21 22m53-15c13-9 27-14 31-8 5 7-7 19-21 22" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <path d="M133 152c-2 12-4 22 0 27 4 5 14 4 17-2l4-18" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" stroke-linecap="round" />
+          <circle cx="140" cy="81" r="34" fill="#f7c6a0" stroke="#0b1220" stroke-width="5" />
+          <path d="M108 78c-4-22 7-40 27-43 17-3 33 6 38 22-11 2-19-2-24-10-7 11-20 17-41 17z" fill="#533c38" stroke="#0b1220" stroke-width="5" stroke-linejoin="round" />
+          <path d="M126 83v2m29-2v2" stroke="#182337" stroke-width="5" stroke-linecap="round" />
+          <path d="M132 95c5 6 11 6 16 0" fill="none" stroke="#9d5361" stroke-width="3" stroke-linecap="round" />
+          <circle cx="116" cy="93" r="5" fill="#f28e9b" opacity=".8" /><circle cx="163" cy="93" r="5" fill="#f28e9b" opacity=".8" />
+        </g>
+      </svg>
+      <figcaption><span>${current.label}</span><small>${String(stage * 4 + 1).padStart(2, '0')}–${String(stage * 4 + 4).padStart(2, '0')}개월</small></figcaption>
+    </figure>
   `;
 }
 

@@ -131,8 +131,10 @@ h1, h2, p { margin-top: 0; }
 .progress-track, .stat-track { overflow: hidden; height: 7px; border-radius: 999px; background: #101a2b; }
 .progress-track { margin: 16px 0 22px; }
 .progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-emerald), var(--color-sky), var(--color-gold)); transition: width 350ms ease; }
-.game-layout { display: grid; grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.65fr); gap: 19px; align-items: stretch; }
+.game-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
+.growth-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(195px, 0.82fr) minmax(0, 1fr); grid-template-areas: "left child right"; align-items: center; gap: 13px; min-height: 220px; }
 .stats-panel { padding: 17px 15px; border: 1px solid #40516a; border-radius: 15px; background: rgba(15, 23, 42, 0.55); }
+.stats-panel-left { grid-area: left; }.stats-panel-right { grid-area: right; }
 .stats-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .stats-heading h2 { margin: 0; font-size: 0.95rem; }
 .stats-heading span { color: #91a1b8; font-size: 0.67rem; }
@@ -143,6 +145,17 @@ h1, h2, p { margin-top: 0; }
 .stat-track { height: 5px; background: #0d1524; }
 .stat-fill { display: block; height: 100%; border-radius: inherit; transition: width 350ms var(--motion-ui); }
 .fill-mint { background: var(--color-emerald); }.fill-blue { background: var(--color-sky); }.fill-rose { background: var(--color-rose); }.fill-gold { background: var(--color-gold); }
+.growth-illustration { position: relative; grid-area: child; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 220px; margin: 0; overflow: hidden; border: 1px solid rgba(120, 148, 183, 0.18); border-radius: 50% 50% 22px 22px; background: radial-gradient(ellipse at 50% 55%, rgba(87, 120, 158, 0.26), rgba(30, 41, 59, 0.04) 70%); }
+.child-art { position: relative; z-index: 1; width: min(100%, 260px); height: 174px; overflow: visible; animation: child-float 3.6s ease-in-out infinite; }
+.child-pose { display: none; transform-box: fill-box; transform-origin: center; }
+.growth-stage-0 .pose-lying, .growth-stage-1 .pose-sitting, .growth-stage-2 .pose-walking { display: block; animation: pose-in 420ms var(--motion-pop) both; }
+.growth-illustration figcaption { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 8px; margin-top: -3px; color: #f7d78e; font-size: 0.74rem; font-weight: 900; }
+.growth-illustration figcaption small { color: #9fb1c8; font-size: 0.62rem; font-weight: 700; }
+.growth-orbit { position: absolute; width: 152px; height: 152px; border: 1px dashed rgba(174, 200, 231, 0.2); border-radius: 50%; }
+.orbit-one { top: 10px; left: calc(50% - 76px); animation: orbit-turn 24s linear infinite; }
+.orbit-two { top: 34px; left: calc(50% - 104px); width: 208px; height: 108px; border-color: rgba(251, 191, 36, 0.17); transform: rotate(-18deg); }
+.growth-spark { position: absolute; z-index: 2; color: var(--color-gold); font-size: 1rem; animation: sparkle 2s ease-in-out infinite alternate; }
+.spark-one { top: 35px; right: 15%; }.spark-two { top: 82px; left: 12%; color: var(--color-rose); animation-delay: 600ms; }
 .event-column { display: flex; flex-direction: column; min-width: 0; gap: 13px; }
 .event-card { position: relative; overflow: hidden; min-height: 142px; padding: 19px 21px; border: 2px solid #111927; border-radius: 15px; background: linear-gradient(130deg, #354762, #29384f); box-shadow: 0 4px 0 #101725; }
 .event-card::after { content: "✦"; position: absolute; right: 20px; bottom: -32px; color: rgba(251, 191, 36, 0.11); font-size: 8rem; transform: rotate(-15deg); }
@@ -207,6 +220,10 @@ h1, h2, p { margin-top: 0; }
 .demo-disclaimer { margin: 10px 0 0; color: #899ab0; font-size: 0.64rem; text-align: center; }
 
 @keyframes panel-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes child-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes pose-in { from { opacity: 0; transform: scale(.94) translateY(4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes orbit-turn { to { transform: rotate(360deg); } }
+@keyframes sparkle { from { opacity: .5; transform: scale(.85) rotate(-8deg); } to { opacity: 1; transform: scale(1.12) rotate(12deg); } }
 
 @media (max-width: 720px) {
   .app-shell { width: min(100% - 24px, 560px); padding-top: 17px; padding-bottom: 20px; }
@@ -214,10 +231,16 @@ h1, h2, p { margin-top: 0; }
   .title-panel, .setup-panel { margin-top: auto; margin-bottom: auto; padding: 34px 24px 27px; }
   .title-copy br, .muted-copy br { display: none; }
   .game-panel { margin-top: 16px; padding: 19px 16px 14px; }
-  .game-layout { grid-template-columns: 1fr; gap: 12px; }
-  .stats-panel { padding: 12px 13px; }
-  .stats-heading { margin-bottom: 10px; }
-  .stat-list { grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 9px; }
+  .game-layout { gap: 14px; }
+  .growth-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "left right" "child child"; align-items: start; gap: 10px; min-height: auto; }
+  .stats-panel { min-width: 0; padding: 11px 10px; }
+  .stats-heading { align-items: flex-start; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+  .stats-heading h2 { font-size: 0.84rem; }
+  .stats-panel .stat-list { grid-template-columns: 1fr; gap: 8px; }
+  .stats-panel .stat-label { margin-bottom: 4px; font-size: 0.68rem; }
+  .stats-panel .stat-label strong { font-size: 0.68rem; }
+  .growth-illustration { min-height: 190px; border-radius: 46% 46% 20px 20px; }
+  .child-art { height: 151px; }
   .event-card { min-height: 128px; padding: 16px; }
   .choice-card { min-height: 70px; }
   .result-card { min-height: 320px; }
@@ -232,6 +255,10 @@ h1, h2, p { margin-top: 0; }
   .turn-count { font-size: 0.72rem; }.turn-count strong { font-size: 1.25rem; }
   .choice-label { font-size: 0.78rem; }
   .choice-changes { font-size: 0.7rem; }
+  .growth-illustration { min-height: 174px; }
+  .child-art { height: 137px; }
+  .growth-orbit { transform: scale(.85); }
+  .growth-spark { font-size: .9rem; }
   .summary-grid { grid-template-columns: 1fr; }
   .summary-header h1 { font-size: 2.3rem; }
   .final-stats .stat-list { row-gap: 11px; }

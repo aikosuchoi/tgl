@@ -146,11 +146,8 @@ h1, h2, p { margin-top: 0; }
 .stat-fill { display: block; height: 100%; border-radius: inherit; transition: width 350ms var(--motion-ui); }
 .fill-mint { background: var(--color-emerald); }.fill-blue { background: var(--color-sky); }.fill-rose { background: var(--color-rose); }.fill-gold { background: var(--color-gold); }
 .growth-illustration { position: relative; grid-area: child; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 220px; margin: 0; overflow: hidden; border: 1px solid rgba(120, 148, 183, 0.18); border-radius: 50% 50% 22px 22px; background: radial-gradient(ellipse at 50% 55%, rgba(87, 120, 158, 0.26), rgba(30, 41, 59, 0.04) 70%); }
-.child-art { position: relative; z-index: 1; width: min(100%, 260px); height: 174px; overflow: visible; animation: child-float 3.6s ease-in-out infinite; }
-.child-pose { display: none; transform-box: fill-box; transform-origin: center; }
-.growth-stage-0 .pose-lying, .growth-stage-1 .pose-sitting, .growth-stage-2 .pose-walking { display: block; animation: pose-in 420ms var(--motion-pop) both; }
-.growth-illustration figcaption { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 8px; margin-top: -3px; color: #f7d78e; font-size: 0.74rem; font-weight: 900; }
-.growth-illustration figcaption small { color: #9fb1c8; font-size: 0.62rem; font-weight: 700; }
+.child-art { position: relative; z-index: 1; display: block; width: min(100%, 260px); height: auto; max-height: 174px; object-fit: contain; object-position: center 56%; animation: child-float 3.6s ease-in-out infinite; }
+.growth-illustration figcaption { position: relative; z-index: 2; display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: -3px; color: #f7d78e; font-size: 0.74rem; font-weight: 900; }
 .growth-orbit { position: absolute; width: 152px; height: 152px; border: 1px dashed rgba(174, 200, 231, 0.2); border-radius: 50%; }
 .orbit-one { top: 10px; left: calc(50% - 76px); animation: orbit-turn 24s linear infinite; }
 .orbit-two { top: 34px; left: calc(50% - 104px); width: 208px; height: 108px; border-color: rgba(251, 191, 36, 0.17); transform: rotate(-18deg); }
@@ -221,7 +218,6 @@ h1, h2, p { margin-top: 0; }
 
 @keyframes panel-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes child-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes pose-in { from { opacity: 0; transform: scale(.94) translateY(4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes orbit-turn { to { transform: rotate(360deg); } }
 @keyframes sparkle { from { opacity: .5; transform: scale(.85) rotate(-8deg); } to { opacity: 1; transform: scale(1.12) rotate(12deg); } }
 
@@ -240,7 +236,7 @@ h1, h2, p { margin-top: 0; }
   .stats-panel .stat-label { margin-bottom: 4px; font-size: 0.68rem; }
   .stats-panel .stat-label strong { font-size: 0.68rem; }
   .growth-illustration { min-height: 190px; border-radius: 46% 46% 20px 20px; }
-  .child-art { height: 151px; }
+  .child-art { max-height: 151px; }
   .event-card { min-height: 128px; padding: 16px; }
   .choice-card { min-height: 70px; }
   .result-card { min-height: 320px; }
@@ -256,7 +252,7 @@ h1, h2, p { margin-top: 0; }
   .choice-label { font-size: 0.78rem; }
   .choice-changes { font-size: 0.7rem; }
   .growth-illustration { min-height: 174px; }
-  .child-art { height: 137px; }
+  .child-art { max-height: 137px; }
   .growth-orbit { transform: scale(.85); }
   .growth-spark { font-size: .9rem; }
   .summary-grid { grid-template-columns: 1fr; }
@@ -390,6 +386,7 @@ h1, h2, p { margin-top: 0; }
     width: min(100%, 142px);
     height: auto;
     max-height: clamp(88px, 15.78svh, 118px);
+    object-position: center 58%;
   }
 
   .app-shell:has(.game-panel) .growth-orbit {
@@ -413,13 +410,10 @@ h1, h2, p { margin-top: 0; }
   .app-shell:has(.game-panel) .spark-two { top: 54px; left: 7%; }
 
   .app-shell:has(.game-panel) .growth-illustration figcaption {
+    justify-content: center;
     gap: 5px;
     margin-top: -2px;
     font-size: 0.63rem;
-  }
-
-  .app-shell:has(.game-panel) .growth-illustration figcaption small {
-    font-size: 0.54rem;
   }
 
   .app-shell:has(.game-panel) .event-column {

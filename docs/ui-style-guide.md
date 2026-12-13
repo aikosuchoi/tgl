@@ -125,3 +125,6 @@
 - 성별이 특정되지 않은 장면은 중립적인 표정과 옷차림을 유지하고, 성별을 암시하는 장식은 넣지 않는다.
 - 캐릭터 이미지는 투명 배경을 기본으로 한다. 전신 성장 단계는 세로형(높이가 너비의 약 2배) 구도를 기준으로 하며, 머리와 발이 잘리지 않도록 여백을 둔다.
 - 이후 이미지 생성에서는 성인 직전 대표작을 화풍 참고 이미지로 사용하고, 나이·표정·자세처럼 바뀌어야 하는 항목만 프롬프트에 따로 지정한다.
+- 아동 단계의 얼굴 오버레이 좌표와 제작 규칙은 [`child-expression-overlay-guide.md`](child-expression-overlay-guide.md)에 기록한다.
+- 영아 시안의 얼굴 오버레이 좌표와 제작 규칙은 [`infant-expression-overlay-guide.md`](infant-expression-overlay-guide.md)에 기록한다.
+- 전체 성장 구간별 `body`와 표정 오버레이 목록·규격·제작 순서는 [`character-asset-production-plan.md`](character-asset-production-plan.md)를 따른다.

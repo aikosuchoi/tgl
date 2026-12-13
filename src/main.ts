@@ -4,7 +4,7 @@ import { GardenScene } from './game/GardenScene';
 import { ageForTurn, advanceLife, applyChoice, careerPotential, createLife, type Gender, type LifeState } from './game/simulation';
 import './style.css';
 
-const CHILD_BABY_SRC = new URL('./assets/child-baby.gif', import.meta.url).href;
+const CHILD_BABY_SRC = new URL('./assets/child-baby-pixel.png', import.meta.url).href;
 const app = document.querySelector<HTMLElement>('#app');
 const garden = document.querySelector<HTMLElement>('#garden');
 
@@ -75,24 +75,24 @@ function renderGame(state: LifeState): string {
   const age = ageForTurn(state.turn);
 
   return `
-    <header class="brand-row"><span class="brand-mark" aria-hidden="true">✿</span><span>작은 하루, 긴 이야기</span><span class="prototype-pill">12개월의 성장</span></header>
+    <header class="brand-row"><span class="brand-mark" aria-hidden="true">✿</span><span>작은 하루, 긴 이야기</span></header>
     <section class="game-panel panel">
-      <div class="game-topline">
-        <div><span class="eyebrow">${state.gender}아이의 성장 기록</span><h1 class="age-heading">${age}</h1></div>
-        <div class="turn-count"><strong>${String(state.turn).padStart(2, '0')}</strong><span>/ 12개월</span></div>
-      </div>
-      <div class="progress-track" role="progressbar" aria-label="전체 진행도" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${state.turn}"><span style="width:${progress}%"></span></div>
       <div class="game-layout">
         <div class="growth-row">
-          <aside class="stats-panel stats-panel-left" aria-label="현재 능력치, 첫 네 가지">
-            <div class="stats-heading"><h2>자라는 마음</h2><span>능력치</span></div>
-            <div class="stat-list">${STAT_KEYS.slice(0, 4).map((name) => renderStat(name, state.stats[name])).join('')}</div>
-          </aside>
           ${renderGrowingChild()}
-          <aside class="stats-panel stats-panel-right" aria-label="현재 능력치, 나머지 네 가지">
-            <div class="stats-heading"><h2>마음의 빛깔</h2><span>능력치</span></div>
-            <div class="stat-list">${STAT_KEYS.slice(4).map((name) => renderStat(name, state.stats[name])).join('')}</div>
-          </aside>
+          <div class="growth-info">
+            <section class="growth-record" aria-label="성장 기록">
+              <div class="growth-record-top">
+                <div><span class="eyebrow">${state.gender}아이의 성장 기록</span><h1 class="age-heading">${age}</h1></div>
+                <div class="turn-count"><strong>${String(state.turn).padStart(2, '0')}</strong><span>/ 12개월</span></div>
+              </div>
+              <div class="progress-track" role="progressbar" aria-label="전체 진행도" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${state.turn}"><span style="width:${progress}%"></span></div>
+            </section>
+            <aside class="stats-panel" aria-label="현재 능력치">
+              <div class="stats-heading"><h2>마음의 빛깔</h2><span>능력치</span></div>
+              <div class="stat-list">${STAT_KEYS.map((name) => renderStat(name, state.stats[name])).join('')}</div>
+            </aside>
+          </div>
         </div>
         <section class="event-column" aria-live="polite">
           ${state.phase === 'event' ? renderEvent(state) : renderTurnResult(state)}
@@ -110,7 +110,7 @@ function renderGrowingChild(): string {
       <span class="growth-orbit orbit-two" aria-hidden="true"></span>
       <span class="growth-spark spark-one" aria-hidden="true">✦</span>
       <span class="growth-spark spark-two" aria-hidden="true">✿</span>
-      <img class="child-art" src="${CHILD_BABY_SRC}" alt="성장하는 아기 애니메이션" />
+      <img class="child-art" src="${CHILD_BABY_SRC}" alt="성장하는 아이 픽셀아트" />
       <figcaption>함께 자라는 중</figcaption>
     </figure>
   `;
